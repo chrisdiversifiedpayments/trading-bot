@@ -1,0 +1,6 @@
+date,batch,side,symbol,qty,ref_price,fill_price,slippage_bps,status
+2026-12-01,0,buy,CHTR,33.523232,149.34,149.15,-12.7,filled
+2026-12-01,0,buy,DIS,38.121302,131.13,131.16,2.3,filled
+2026-12-01,0,buy,CMCSA,195.770948,25.535,25.54,2.0,filled
+2026-12-01,0,buy,LOW,21.015802,237.88,237.915732,1.5,filled
+2026-12-01,0,buy,TGT,29.157296,171.225,171.483322,15.1,filled

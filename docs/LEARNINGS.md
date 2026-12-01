@@ -136,3 +136,4 @@ Dry run 2026-11-26 picked CHTR (+40% in 21 days), LOW, CMCSA, TGT, DIS.
 
 | Week | Batch | Picks | Account since start | SPY since start | Avg fill cost (bps) | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 (wk 1) | 0 | CHTR, DIS, CMCSA, LOW, TGT (same as 11-26 dry run) | 0.0% (start, $100,000) | 0.0% (start, SPY 732.92) | 1.6 avg (range -12.7 CHTR to +15.1 TGT) vs 5 assumed | First live run. All 5 market orders filled, about $25k in batch 0; the other $75k stays cash until batches 1-3 buy over the next 3 Tuesdays, so the bot will trail SPY in a rising market (and lead in a falling one) until then. Fills cheaper than the backtest assumed. No setting changed (no live data yet, max 1 change/month). Stop rules not hit. Setup note: the run needed `pip install -r requirements.txt` first (alpaca-py was missing). |
