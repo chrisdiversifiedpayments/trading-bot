@@ -1,6 +1,6 @@
 # Learnings: read this before any work on the trading bot
 
-Last updated 2026-11-27. LIVE PAPER BOT: weekly top risers, see the last section. Everything below was backtested; numbers are after trading costs unless noted.
+Last updated 2026-12-08. LIVE PAPER BOT: weekly top risers, see the last section. Everything below was backtested; numbers are after trading costs unless noted.
 "Cautious" cost = 0.05% per fill, "low" = 0.02% per fill. Plan doc with full tables:
 https://claude.ai/artifact/BtH4JptKe2Pjh4nGPkkXWn
 
@@ -137,3 +137,4 @@ Dry run 2026-11-26 picked CHTR (+40% in 21 days), LOW, CMCSA, TGT, DIS.
 | Week | Batch | Picks | Account since start | SPY since start | Avg fill cost (bps) | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-01 (wk 1) | 0 | CHTR, DIS, CMCSA, LOW, TGT (same as 11-26 dry run) | 0.0% (start, $100,000) | 0.0% (start, SPY 732.92) | 1.6 avg (range -12.7 CHTR to +15.1 TGT) vs 5 assumed | First live run. All 5 market orders filled, about $25k in batch 0; the other $75k stays cash until batches 1-3 buy over the next 3 Tuesdays, so the bot will trail SPY in a rising market (and lead in a falling one) until then. Fills cheaper than the backtest assumed. No setting changed (no live data yet, max 1 change/month). Stop rules not hit. Setup note: the run needed `pip install -r requirements.txt` first (alpaca-py was missing). |
+| 2026-12-08 (wk 2) | 1 | CHTR, CSCO, DIS, TGT, IBM (CHTR, DIS, TGT also held in batch 0) | +1.48% ($101,476) | -1.61% (SPY 721.14) | 6.8 avg this week (range 1.5 DIS to 18.7 CHTR); 4.2 avg over all 10 fills so far, vs 5 assumed | Batch 1 bought about $25k from cash, nothing sold (batch 1 was empty). Bot is about 3.1 points ahead of SPY, mostly because batch 0 rose about 6% while SPY fell, and because half the money is still cash in a falling week. Overlap: 3 of 5 picks repeat batch 0, so CHTR, DIS and TGT are now about 10-11% of the account each across the two batches (concentration to watch as batches 2-3 buy). CHTR fills cost the most both weeks (18.7 and -12.7 bps): small sample. No failed orders, no odd prices. No setting changed (2 weeks of live data is luck; no backtest reason). Stop rules not hit. |
