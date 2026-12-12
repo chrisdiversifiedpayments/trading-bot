@@ -1,6 +1,6 @@
 # Learnings: read this before any work on the trading bot
 
-Last updated 2026-12-08. LIVE PAPER BOT: weekly top risers, see the last section. Everything below was backtested; numbers are after trading costs unless noted.
+Last updated 2026-12-12. LIVE PAPER BOT: weekly top risers, see the last section. Everything below was backtested; numbers are after trading costs unless noted.
 "Cautious" cost = 0.05% per fill, "low" = 0.02% per fill. Plan doc with full tables:
 https://claude.ai/artifact/BtH4JptKe2Pjh4nGPkkXWn
 
@@ -121,9 +121,15 @@ the 2021 list, so the stock list matters a lot.
 - Options flow needs paid real-time data; short interest and 13F are too slow.
 
 ## Open items
-Always-on server for paper trading (owner must sign up, ~$5-10/mo), nightly email report card,
+Always-on server for paper trading (owner must sign up, ~$5-10/mo),
 sector-leaders test, dividend-capture test, proper earnings calendar, insider/sentiment tests.
 Paper trading only; never add live keys or the live Alpaca host without the owner's explicit go-ahead.
+
+Phone summaries (added 2026-12-12, owner asked): `notify_phone.py` / `bot/notify.py` send the weekly
+summary by Telegram after each run (free; owner makes a bot with @BotFather; token and chat id are env
+vars, never in the repo; host api.telegram.org must be allowed). Scheduled scheduled-task runs have no
+Gmail connector, so the bot cannot email by itself. Warnings it flags: bot off, >=10% behind SPY,
+stop rule hit, unfilled orders, fills >10 bps over 4+ weeks, one stock >15% of the account.
 
 ## Live paper bot: weekly top risers (started 2026-11-27)
 What runs: `run_rotation.py` / `bot/rotation.py`, settings in `rotation.yaml`. Each week one of 4

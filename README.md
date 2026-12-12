@@ -9,6 +9,8 @@ Plan: https://claude.ai/artifact/BtH4JptKe2Pjh4nGPkkXWn
 
 **What runs now:** the weekly top-risers bot on paper (`python run_rotation.py`, add `--dry-run` to preview). Settings: `rotation.yaml`. Results: `data/scorecard.csv`. Review rules: `docs/REVIEW_RULES.md`.
 
+**Phone summaries:** `python notify_phone.py` sends a short weekly summary (picks, account vs SPY, room before the stop rule, warnings) by Telegram; `--daily` sends a one-line snapshot, `--test` a test message, `--print` only prints. Needs env vars `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` and network access to `api.telegram.org`.
+
 ## What it does
 Opening-range breakout on 20 large, heavily traded stocks and ETFs (`config.yaml`):
 buys when a stock breaks above its first-15-minute range on heavy volume, short-sells
@@ -32,3 +34,4 @@ Never committed. Set `ALPACA_API_KEY` and `ALPACA_SECRET_KEY` (paper keys) as se
     python -m pytest -q tests           # tests, no keys needed
     python backtest.py --years 2        # test on past prices (needs paper keys)
     python run.py                       # paper trading loop (needs paper keys)
+    python notify_phone.py --test       # check phone summaries (needs Telegram env vars)
