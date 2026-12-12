@@ -23,3 +23,9 @@ The weekly scheduled task runs `python run_rotation.py` (paper only), then revie
    or the company list. Never add live keys or the live Alpaca address. Those need the owner.
 8. Stop and tell the owner (and set `enabled: false` in rotation.yaml) if the account falls more than
    20% below where SPY would have put it, or if orders fail two weeks in a row.
+
+## Tell (every week, last step)
+9. After committing, run `python notify_phone.py` to send the owner the short phone summary (also when
+   the bot did not trade, so a closed market or a switched-off bot is not silent). If it prints
+   "NOT sent" or Telegram errors, say so in one line of the run's summary; it never undoes a trade.
+   Never print `TELEGRAM_BOT_TOKEN`. (The container may need `pip install -r requirements.txt` first.)
