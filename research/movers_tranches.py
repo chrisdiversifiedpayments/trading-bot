@@ -5,6 +5,7 @@ Signal at a close: the 5 stocks (2021 large-company list) with the highest retur
 `look` trading days. Trade at the next open. Each batch rebalances every `hold` trading days, the 4
 batches offset by hold/4 days. Cost per fill in bps. Delisted names are sold at their last price.
 Usage: python research/movers_tranches.py [cost_bps] [--drop-outliers] [--top N] [--look L] [--hold H]
+       [--since2016] [--trend N]
 """
 import argparse
 import json
@@ -21,13 +22,15 @@ ap.add_argument("--drop-outliers", action="store_true")
 ap.add_argument("--top", type=int, default=5)
 ap.add_argument("--look", type=int, default=21)
 ap.add_argument("--hold", type=int, default=21)
+ap.add_argument("--exclude", default="", help="comma-separated tickers to leave out")
+ap.add_argument("--trend", type=int, default=0, help="hold cash in a batch when SPY is below its N-day average")
 ap.add_argument("--since2016", action="store_true", help="2016 company list and SIP data back to 2016")
 a = ap.parse_args()
 COST = a.cost / 1e4
 
 W = json.load(open("data_cache/daily_2016.json" if a.since2016 else "data_cache/daily_wide_ohlc.json"))
 UNI = LARGE_2016 if a.since2016 else LARGE_2021
-px = {s: {r[0]: r[1:] for r in W[s]} for s in UNI if s in W}
+px = {s: {r[0]: r[1:] for r in W[s]} for s in UNI if s in W and s not in a.exclude.split(",")}
 if a.drop_outliers:
     bad = {s for s, x in px.items() for p, d in zip(sorted(x), sorted(x)[1:]) if abs(x[d][3] / x[p][3] - 1) > 0.25}
     px = {k: v for k, v in px.items() if k not in bad}
@@ -74,6 +77,10 @@ def run(start, end):
                 ranked = sorted(((x[d][3] / x[days[i - a.look]][3] - 1, s) for s, x in px.items()
                                  if d in x and days[i - a.look] in x and last[s] > d), reverse=True)
                 pending[k] = [s for _, s in ranked[:a.top]]
+                if a.trend and i >= a.trend:
+                    avg = sum(spy[days[j]][3] for j in range(i - a.trend + 1, i + 1)) / a.trend
+                    if spy[d][3] < avg:
+                        pending[k] = []  # market below its average: this batch sits in cash (no interest)
     v = [x for _, x in curve]
     peak, dd = v[0], 0.0
     for x in v:
@@ -94,7 +101,7 @@ def spy_stats(start, end):
     return 100 * ((c[-1] / spy[ds[0]][0]) ** (1 / yrs) - 1), 100 * dd
 
 
-print(f"top {a.top}, look {a.look}d, hold {a.hold}d, cost {a.cost} bps{' , outlier names dropped' if a.drop_outliers else ''}")
+print(f"top {a.top}, look {a.look}d, hold {a.hold}d, cost {a.cost} bps{f', cash below SPY {a.trend}d avg' if a.trend else ''}{' , outlier names dropped' if a.drop_outliers else ''}")
 PERIODS = ((("Feb 2016-Nov 2026", ("2016-02-03", "2026-11-26")), ("2016-2020", ("2016-02-03", "2020-12-31")),
             ("2021-Nov 2026", ("2021-01-04", "2026-11-26")))
            + tuple((str(y), (f"{y}-01-01" if y > 2016 else "2016-02-03", f"{y}-12-31")) for y in range(2016, 2027))
