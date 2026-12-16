@@ -8,6 +8,12 @@ The weekly scheduled task runs `python run_rotation.py` (paper only), then revie
    picks, average fill cost (slippage_bps) vs the 5 bps the backtest assumed, and anything odd
    (failed orders, a pick that jumped or crashed >25% in a day, missing data).
 
+2b. Shadow tracker (owner's choice 2026-12-16, NO orders): `run_rotation.py` also updates a pretend
+   $100k "12-month momentum" portfolio (`bot/shadow.py`, `data/shadow_scorecard.csv`,
+   `data/shadow_momentum.json`) and prints it under `shadow_momentum`. In the weekly summary add one
+   line: shadow % vs live bot % vs SPY % since the shadow started, and its picks. Commit both data files.
+   It never trades and never changes the live bot; switching strategies needs the owner.
+
 ## Learn (keep a running tally)
 3. Compare live results with what the backtest expects. One month of live results is mostly luck:
    the backtest's monthly results swing by about +/-6%. Do not react to a single week or month.

@@ -5,6 +5,9 @@ Last updated 2026-12-15. LIVE PAPER BOT: weekly top risers, see the last section
 https://claude.ai/artifact/BtH4JptKe2Pjh4nGPkkXWn
 
 ## Bottom line
+2026-12-15: over 10 years with borderline hindsight names removed, only 12-month stock momentum still
+beat SPY (16.8% vs 15.0%/yr), and only thanks to 2022. The live top-risers strategy fell to 10.1%. See
+"New strategies, 10 years" below. Older note:
 Nothing tested so far beats simply holding SPY (11.7%/yr, Jun 2021-Nov 2026, worst drop 24.5%).
 Dividend funds gave the smoothest ride (HDV 12.3%/yr, VYM 10.6%, SCHD 9.8%, worst drops 15-17%).
 Trading costs decide almost every result.
@@ -112,6 +115,44 @@ Monthly turnover means short-term capital gains tax in a taxable account, which 
 better suited to an IRA. Note: the same strategy on the 2016 list earned 15.1% for 2021-26 vs 20.2% on
 the 2021 list, so the stock list matters a lot.
 
+## New strategies, 10 years (`research/strategies_2016.py`, `research/momentum_check.py`), added 2026-12-15
+Data: `research/fetch_daily_2016.py` (SIP daily, dividends included, 2016 + 2021 lists + funds). Signal at
+the close, trade at the next open, idle money in BIL (T-bills). Textbook settings chosen before looking.
+Cells: yearly % / worst drop %, cautious cost (low cost adds 0.1-0.3 pts except where noted).
+| Strategy | Feb 2016-Nov 2026 | 2016-2020 | 2021-Nov 2026 | 2022 |
+| --- | --- | --- | --- | --- |
+| Hold SPY | 15.0 / 33.8 | 16.8 / 33.8 | 13.8 / 24.5 | -19.2 |
+| SPY, T-bills below 200-day avg (monthly / daily check) | 8.7 / 25.1, 10.6 / 19.6 | 10.1, 10.9 | 7.6, 10.7 | -17.3, -13.9 |
+| Asset rotation SPY/QQQ/TLT/GLD/IEF: best 1 12-mo / best 2 6-mo / best 2 3-mo | 14.3 / 26.7, 9.7, 9.9 | 10.4, 7.1, 9.0 | 17.4, 11.7, 10.5 | -9.6, -8.5, -3.0 |
+| Sector leaders, top 3 sector funds (3 / 6 / 12-mo) | 12.5, 9.4, 12.5 (DD ~30-32) | 10.7, 9.9, 8.8 | 13.9, 9.3, 15.4 | +7.3, +10.5, +7.0 |
+| Sector leaders + 200-day filter | 5.1 / 22.6 | 4.9 | 5.6 | -4.1 |
+| Low-volatility stocks (20 / 10 calmest) vs USMV fund 10.8 | 11.6 / 30.4, 11.9 / 28.5 | 13.4, 16.6 | 10.6 (DD 14.9), 8.6 | +3.2, -2.6 |
+| Nearest 52-week high (10 / 20 stocks) | 11.4, 14.2 | 18.7, 19.0 | 6.1, 10.8 | -1.8, +2.1 |
+| Turn of month (SPY last day to day 3) | 3.4 / 11.7 (low cost 4.9) | 3.1 | 3.7 | +2.3 |
+| Overnight only (buy SPY at close, sell at open) | -14.6 (low cost -0.7; no cost 9.8) | | | |
+Trend filters and turn-of-month cut drops but cost far more return than they save. Sector leaders and
+low-vol held up in 2022 but trail SPY over 10 years. Overnight: 504 fills/yr, costs kill it.
+
+### Hindsight check (important): some 2016-list names may be there because we know they won
+NVDA, TSLA, AVGO, NFLX, PYPL, ADBE, CRM were borderline-size in early 2016. Removing them:
+- LIVE bot strategy (top-5 1-month risers, 4 batches): 16.0% -> 10.1%/yr (2016-20 4.7%, 2021-26 9.8%),
+  below SPY 14.7%. Removing only NVDA+TSLA: 11.6%. Its 10-year edge depends on those names.
+- 12-month momentum (top 10 by 12-month return skipping the last month, 4 weekly batches): 22.9% ->
+  16.8%/yr, still above SPY 15.0% in both halves (17.3 vs 16.8 incl. 2016 in SPY; 16.1 vs 13.8), worst drop
+  30.4% vs 33.8%, 2022 +14.9% vs -19.2%. BUT by calendar year (hindsight removed) it beat SPY only 3 of 10
+  years (2017, 2022, 2026); the 10-year edge is mostly from dodging 2022.
+12-month momentum neighbours (all names): top 5 27.2 (DD 35), top 15 20.9, 6-mo look 18.6, 9-mo 20.9, no
+skip 22.7, trade day 3/7/10/15 before month end 22-25. Fair 2021 list, 2022-Nov 2026: 25.4% (DD 23.3) vs
+SPY 10.5%; 2022 -1.7% vs -19.2%.
+Top-risers + "cash when SPY below 200-day avg" (`movers_tranches.py --trend 200`): 2022 -1.8% vs -13.6%,
+but 10 years 13.5% vs 16.0% (missed the 2020 rebound). Not adopted. No live setting was changed.
+Verdict: 12-month momentum is the most robust stock-picking lead so far (survives the hindsight check,
+the live bot does not), but its edge is lumpy.
+Owner's choice 2026-12-16: track it alongside, NO trades. `bot/shadow.py` (run from `run_rotation.py`
+each Tuesday) keeps a pretend $100k in 4 batches of top 10 by 12-month-skip-1-month return, 2021 list,
+split/dividend-adjusted closes, 5 bps per fill; results in `data/shadow_scorecard.csv`. Picks if run on
+2026-12-15: MRNA MU TXN TGT INTC MRK CVX AMGN XOM KO (backtest data agrees). First real entry 2026-12-22.
+
 ## Signals researched (not all tested yet)
 - Political headlines: Alpaca news (free, history from ~Apr 2026 only on this account). Use as a pause rule.
 - Crowd mood: ApeWisdom / Reddit API (free, little history) -> record during paper trading.
@@ -121,8 +162,7 @@ the 2021 list, so the stock list matters a lot.
 - Options flow needs paid real-time data; short interest and 13F are too slow.
 
 ## Open items
-Always-on server for paper trading (owner must sign up, ~$5-10/mo), nightly email report card,
-sector-leaders test, dividend-capture test, proper earnings calendar, insider/sentiment tests.
+Always-on server for paper trading (owner must sign up, ~$5-10/mo), nightly email report card, dividend-capture test, proper earnings calendar, insider/sentiment tests.
 Paper trading only; never add live keys or the live Alpaca host without the owner's explicit go-ahead.
 
 ## Live paper bot: weekly top risers (started 2026-11-27)
