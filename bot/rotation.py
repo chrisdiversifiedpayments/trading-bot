@@ -190,12 +190,13 @@ class AlpacaBroker:
     def positions(self) -> dict:
         return {p.symbol: float(p.qty) for p in self.tc.get_all_positions() if float(p.qty) > 0}
 
-    def daily_closes(self, symbols: list, days: int) -> dict:
-        """Completed daily closes only (today's unfinished bar is excluded)."""
+    def daily_closes(self, symbols: list, days: int, adjusted: bool = False) -> dict:
+        """Completed daily closes only (today's unfinished bar is excluded). adjusted=True corrects
+        for splits and dividends (used by the shadow tracker, whose 12-month window often spans a split)."""
         from datetime import datetime, timedelta
         from zoneinfo import ZoneInfo
 
-        from alpaca.data.enums import DataFeed
+        from alpaca.data.enums import Adjustment, DataFeed
         from alpaca.data.requests import StockBarsRequest
         from alpaca.data.timeframe import TimeFrame
 
@@ -204,7 +205,8 @@ class AlpacaBroker:
         out = {}
         for i in range(0, len(symbols), 50):
             req = StockBarsRequest(symbol_or_symbols=symbols[i:i + 50], timeframe=TimeFrame.Day,
-                                   start=today - timedelta(days=days * 2), end=today, feed=DataFeed.SIP)
+                                   start=today - timedelta(days=days * 2), end=today, feed=DataFeed.SIP,
+                                   adjustment=Adjustment.ALL if adjusted else Adjustment.RAW)
             for sym, bars in self.dc.get_stock_bars(req).data.items():
                 out[sym] = {b.timestamp.astimezone(et).date().isoformat(): float(b.close) for b in bars
                             if b.timestamp.astimezone(et).date() < today.date()}

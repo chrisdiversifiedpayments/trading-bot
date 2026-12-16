@@ -147,7 +147,11 @@ SPY 10.5%; 2022 -1.7% vs -19.2%.
 Top-risers + "cash when SPY below 200-day avg" (`movers_tranches.py --trend 200`): 2022 -1.8% vs -13.6%,
 but 10 years 13.5% vs 16.0% (missed the 2020 rebound). Not adopted. No live setting was changed.
 Verdict: 12-month momentum is the most robust stock-picking lead so far (survives the hindsight check,
-the live bot does not), but its edge is lumpy. Next step: track it on paper next to the live bot.
+the live bot does not), but its edge is lumpy.
+Owner's choice 2026-12-16: track it alongside, NO trades. `bot/shadow.py` (run from `run_rotation.py`
+each Tuesday) keeps a pretend $100k in 4 batches of top 10 by 12-month-skip-1-month return, 2021 list,
+split/dividend-adjusted closes, 5 bps per fill; results in `data/shadow_scorecard.csv`. Picks if run on
+2026-12-15: MRNA MU TXN TGT INTC MRK CVX AMGN XOM KO (backtest data agrees). First real entry 2026-12-22.
 
 ## Signals researched (not all tested yet)
 - Political headlines: Alpaca news (free, history from ~Apr 2026 only on this account). Use as a pause rule.

@@ -8,6 +8,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from bot.config import api_keys, load_settings
+from bot.shadow import weekly as shadow_weekly
 from bot.rotation import AlpacaBroker, load_rotation_settings, load_state, run_week, save_state
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -19,4 +20,6 @@ today = datetime.now(ZoneInfo("America/New_York")).date()
 out = run_week(AlpacaBroker(*api_keys()), r, s.enabled, today, state, dry_run=dry)
 if out.get("done") and not dry:
     save_state(state)
+    # 12-month momentum, tracked on paper with NO orders (owner's choice 2026-12-16)
+    out["shadow_momentum"] = shadow_weekly(AlpacaBroker(*api_keys()), "%d-W%02d" % today.isocalendar()[:2], str(today))
 print(json.dumps(out, indent=2, default=str))
