@@ -1,6 +1,6 @@
 # Learnings: read this before any work on the trading bot
 
-Last updated 2026-12-15. LIVE PAPER BOT: weekly top risers, see the last section. Everything below was backtested; numbers are after trading costs unless noted.
+Last updated 2026-12-22. LIVE PAPER BOT: weekly top risers, see the last section. Everything below was backtested; numbers are after trading costs unless noted.
 "Cautious" cost = 0.05% per fill, "low" = 0.02% per fill. Plan doc with full tables:
 https://claude.ai/artifact/BtH4JptKe2Pjh4nGPkkXWn
 
@@ -153,6 +153,17 @@ each Tuesday) keeps a pretend $100k in 4 batches of top 10 by 12-month-skip-1-mo
 split/dividend-adjusted closes, 5 bps per fill; results in `data/shadow_scorecard.csv`. Picks if run on
 2026-12-15: MRNA MU TXN TGT INTC MRK CVX AMGN XOM KO (backtest data agrees). First real entry 2026-12-22.
 
+### Monthly re-check, 2026-12-22 (fresh SIP data through 2026-12-21, cautious cost, settings unchanged)
+| Company list | Period | Top-risers / worst drop | SPY / worst drop |
+| --- | --- | --- | --- |
+| 2016 list | Feb 2016-Dec 2026 | 16.3% / 31.6% | 14.9% / 33.8% |
+| 2016 list | 2016-2020, then 2021-Dec 2026 | 13.3%, 15.5% | 16.7%, 13.4% |
+| 2016 list, 7 hindsight names removed | Feb 2016-Dec 2026 | 10.4% / 37.4% | 14.9% / 33.8% |
+| 2016 list, 7 hindsight names removed | 2016-2020, then 2021-Dec 2026 | 4.7%, 10.2% | 16.7%, 13.4% |
+| 2021 list | Jun 2021-Dec 2026 | 20.5% / 33.8% | 11.9% / 24.5% |
+Same picture as before: a small edge on the full list that disappears without the hindsight names. No new
+settings were tried, so there is no basis for a change. Next re-check due late January 2027.
+
 ## Signals researched (not all tested yet)
 - Political headlines: Alpaca news (free, history from ~Apr 2026 only on this account). Use as a pause rule.
 - Crowd mood: ApeWisdom / Reddit API (free, little history) -> record during paper trading.
@@ -179,3 +190,4 @@ Dry run 2026-11-26 picked CHTR (+40% in 21 days), LOW, CMCSA, TGT, DIS.
 | 2026-12-01 (wk 1) | 0 | CHTR, DIS, CMCSA, LOW, TGT (same as 11-26 dry run) | 0.0% (start, $100,000) | 0.0% (start, SPY 732.92) | 1.6 avg (range -12.7 CHTR to +15.1 TGT) vs 5 assumed | First live run. All 5 market orders filled, about $25k in batch 0; the other $75k stays cash until batches 1-3 buy over the next 3 Tuesdays, so the bot will trail SPY in a rising market (and lead in a falling one) until then. Fills cheaper than the backtest assumed. No setting changed (no live data yet, max 1 change/month). Stop rules not hit. Setup note: the run needed `pip install -r requirements.txt` first (alpaca-py was missing). |
 | 2026-12-08 (wk 2) | 1 | CHTR, CSCO, DIS, TGT, IBM (CHTR, DIS, TGT also held in batch 0) | +1.48% ($101,476) | -1.61% (SPY 721.14) | 6.8 avg this week (range 1.5 DIS to 18.7 CHTR); 4.2 avg over all 10 fills so far, vs 5 assumed | Batch 1 bought about $25k from cash, nothing sold (batch 1 was empty). Bot is about 3.1 points ahead of SPY, mostly because batch 0 rose about 6% while SPY fell, and because half the money is still cash in a falling week. Overlap: 3 of 5 picks repeat batch 0, so CHTR, DIS and TGT are now about 10-11% of the account each across the two batches (concentration to watch as batches 2-3 buy). CHTR fills cost the most both weeks (18.7 and -12.7 bps): small sample. No failed orders, no odd prices. No setting changed (2 weeks of live data is luck; no backtest reason). Stop rules not hit. |
 | 2026-12-15 (wk 3) | 2 | CHTR, CSCO, DIS, IBM, META (META new; CHTR, CSCO, DIS, IBM repeat batch 1) | -1.06% ($98,943) | -4.84% (SPY 697.43) | 1.1 avg this week (range -6.4 CHTR to +5.9 CSCO); 3.2 avg over all 15 fills so far, vs 5 assumed | Batch 2 bought about $25k from cash, nothing sold (batch 2 was empty); about $25k cash left for batch 3 next week. The account lost about 2.5% this week but SPY lost about 3.3%, so the bot is now about 3.8 points ahead of SPY since the start (part of that lead is still the cash cushion in a falling market). Concentration is growing: CHTR about 16% and DIS about 15% of the account (each held in 3 batches), CSCO and IBM about 10% each. Losers so far: LOW and TGT about -8%, IBM -3.5% (fell about 7% since its week-2 buy). No failed orders, no day moves over 25%, no missing data. No setting changed: 3 weeks of live data is luck, no backtest reason, and the monthly movers re-check is due once the 4 batches are full. Stop rules not hit (bot ahead of SPY, all orders filled). |
+| 2026-12-22 (wk 4) | 3 | CSCO, CHTR, IBM, MRNA, META (MRNA new; the other 4 repeat batch 2) | +1.15% ($101,152) | -0.20% (SPY 731.48, prior close); about -0.95% at SPY 725.98 just after the trades | 5.2 avg this week (range 1.4 META to 11.0 MRNA); 3.7 avg over all 20 fills so far, vs 5 assumed | Batch 3 bought about $24.7k with the last cash, nothing sold (batch 3 was empty). All 4 batches are now full and cash is about $250, so the cash cushion that helped in the falling weeks is gone: comparisons with SPY are like for like only from here. SPY rebounded about 4.9% this week and the bot rose about 2.2%, so its lead shrank from 3.8 to about 1.4 points (about 2.1 using same-time SPY). Concentration: CHTR is 20.3% of the account (held in all 4 batches), CSCO 15.7%, IBM 15.1%, DIS 14.8%, META 10.3%; the top 4 are about two thirds. The bot has no per-stock cap, and adding one needs the owner. Losers: LOW -9.5%, TGT -8.2%. Best: CSCO +6.1%, META +4.8%. No failed orders. No price data for ATVI, TWTR, WBA (no longer trading, harmless). No >25% one-day move in a pick. Shadow momentum tracker started today at $100k, first batch MRNA MU TGT TXN INTC CVX XOM GILD KO AMGN: shadow -0.01% vs live bot 0.0% vs SPY 0.0% since 2026-12-22. Monthly re-check done (see "Monthly re-check, 2026-12-22"). No setting changed: no backtest supports one. Stop rules not hit. |
