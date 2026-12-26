@@ -40,7 +40,7 @@ def test_ignores_the_latest_month():
 
 
 def test_first_week_uses_a_quarter_and_never_trades_twice_a_week():
-    st = shadow.load()
+    st = shadow.load(shadow.STATE)
     out = run_shadow(closes(), "2026-W52", "2026-12-22", 100_000, st)
     assert out["done"] and out["batch_done"] == "0"
     assert st["cash"] == pytest.approx(75_000)
@@ -50,7 +50,7 @@ def test_first_week_uses_a_quarter_and_never_trades_twice_a_week():
 
 
 def test_reuses_batch_money_after_four_weeks():
-    st = shadow.load()
+    st = shadow.load(shadow.STATE)
     for w in range(5):
         run_shadow(closes(), f"W{w}", f"day{w}", 100_000, st)
     assert st["cash"] == pytest.approx(0)
@@ -60,7 +60,7 @@ def test_reuses_batch_money_after_four_weeks():
 
 def test_not_enough_history():
     c = {s: {d: v for d, v in x.items() if d in DAYS[:100]} for s, x in closes().items()}
-    assert not run_shadow(c, "W", "t", 1, shadow.load())["done"]
+    assert not run_shadow(c, "W", "t", 1, shadow.load(shadow.STATE))["done"]
 
 
 def test_weekly_never_raises():
