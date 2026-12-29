@@ -101,3 +101,34 @@ def test_never_spends_more_than_cash():
     b.cash_ = 1_000
     run_week(b, R, True, date(2026, 11, 24), st)
     assert sum(x[2] for x in b.orders if x[0] == "buy") <= 1_000
+
+
+def test_sell_quantity_never_rounds_above_what_we_own():
+    # 2026-12-29: 195.770947533 CMCSA shares were rounded up to 195.770948 and Alpaca rejected the sell
+    assert rotation.floor_qty(195.770947533) == 195.770947
+    sent = {}
+    b = rotation.AlpacaBroker.__new__(rotation.AlpacaBroker)
+    b._order = lambda sym, side, qty=None, notional=None: sent.update(qty=qty)
+    b.sell("CMCSA", 195.770947533)
+    assert sent["qty"] <= 195.770947533
+
+
+def test_failed_sell_is_remembered_and_a_rerun_finishes_the_batch():
+    b, st = FakeBroker(), fresh()
+    for wk in range(4):
+        run_week(b, R, True, date(2026, 11, 2 + 7 * wk), st)
+    before, real_sell, day = len(b.orders), b.sell, date(2026, 11, 30)
+    b.sell = lambda sym, qty: ({"status": "error", "qty": 0.0, "price": None} if sym == "NVDA"
+                               else real_sell(sym, qty))
+    held = dict(st["batches"]["0"]["holdings"])
+    run_week(b, R, True, day, st)
+    assert st["batches"]["0"]["holdings"] == {"NVDA": held["NVDA"]}
+    assert st["batches"]["0"]["pending_cash"] == pytest.approx(held["AAPL"] * 50)
+    assert st["next_batch"] == 0 and not [o for o in b.orders[before:] if o[0] == "buy"]
+
+    b.sell = real_sell
+    run_week(b, R, True, day, st)
+    buys = [o for o in b.orders[before:] if o[0] == "buy"]
+    assert sum(o[2] for o in buys) == pytest.approx(sum(held.values()) * 50, rel=0.02)
+    assert set(st["batches"]["0"]["holdings"]) == {"AAPL", "NVDA"}
+    assert "pending_cash" not in st["batches"]["0"] and st["next_batch"] == 1
