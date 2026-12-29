@@ -1,14 +1,8 @@
 {
   "batches": {
     "0": {
-      "bought": "2026-12-01",
-      "holdings": {
-        "CHTR": 33.523231645,
-        "CMCSA": 195.770947533,
-        "DIS": 38.121302226,
-        "LOW": 21.015802303,
-        "TGT": 29.157296162
-      }
+      "bought": "2026-12-29",
+      "holdings": {}
     },
     "1": {
       "bought": "2026-12-08",
@@ -42,8 +36,8 @@
     }
   },
   "changes": [],
-  "last_run_week": "2026-W52",
-  "next_batch": 0,
+  "last_run_week": "2026-W53",
+  "next_batch": 1,
   "start": {
     "budget": 100000.0,
     "date": "2026-12-01",

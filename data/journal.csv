@@ -19,3 +19,8 @@ date,batch,side,symbol,qty,ref_price,fill_price,slippage_bps,status
 2026-12-22,3,buy,IBM,17.498621,282.74,282.88,5.0,filled
 2026-12-22,3,buy,MRNA,20.177768,245.05,245.32,11.0,filled
 2026-12-22,3,buy,META,6.740577,734.26,734.36,1.4,filled
+2026-12-29,0,sell,CHTR,33.523232,185.19,184.99,10.8,filled
+2026-12-29,0,sell,CMCSA,0.0,27.48,,0.0,error
+2026-12-29,0,sell,DIS,38.121302,135.23,135.2,2.2,filled
+2026-12-29,0,sell,LOW,21.015802,218.87,218.82,2.3,filled
+2026-12-29,0,sell,TGT,29.157296,160.98,160.95,1.9,filled
