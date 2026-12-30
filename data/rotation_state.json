@@ -1,8 +1,11 @@
 {
   "batches": {
     "0": {
-      "bought": "2026-12-29",
-      "holdings": {}
+      "bought": "2026-12-01",
+      "holdings": {
+        "CMCSA": 195.770947533
+      },
+      "pending_cash": 20647.01
     },
     "1": {
       "bought": "2026-12-08",
@@ -36,8 +39,8 @@
     }
   },
   "changes": [],
-  "last_run_week": "2026-W53",
-  "next_batch": 1,
+  "last_run_week": "2026-W52",
+  "next_batch": 0,
   "start": {
     "budget": 100000.0,
     "date": "2026-12-01",

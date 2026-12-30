@@ -181,6 +181,9 @@ What runs: `run_rotation.py` / `bot/rotation.py`, settings in `rotation.yaml`. E
 batches (25% of the paper account each) sells its stocks and buys the 5 stocks from the 2021 list that
 rose most over the last 21 trading days, so each pick is held about 4 weeks. Same as the 10-year test
 (16.1%/yr vs SPY 14.7%). Orders: market orders, fractional where allowed, no borrowing.
+Fix 2026-12-29: sells now round share counts DOWN (rounding up got the CMCSA sell rejected). If a sell
+fails, the batch now remembers the unsold shares and the cash raised (`pending_cash`) and stays next in
+line, so running again finishes it. Batch 0's saved state was repaired by hand to match the account.
 Records: `data/journal.csv` (every order, with fill cost in bps), `data/scorecard.csv` (account vs SPY
 each week), `data/rotation_state.json` (what each batch holds). Review rules: `docs/REVIEW_RULES.md`.
 Dry run 2026-11-26 picked CHTR (+40% in 21 days), LOW, CMCSA, TGT, DIS.

@@ -11,6 +11,7 @@ comparing the account with holding SPY.
 import csv
 import json
 import logging
+import math
 import os
 import time as systime
 from dataclasses import dataclass
@@ -90,6 +91,11 @@ def _slip(side: str, ref: float, fill: float) -> float:
     return round(x if side == "buy" else -x, 1)
 
 
+def floor_qty(qty: float) -> float:
+    """Round DOWN to 6 decimals: rounding up asks to sell more than we own and the order is rejected."""
+    return math.floor(qty * 1e6) / 1e6
+
+
 def run_week(broker, r: RotationSettings, kill_switch_on: bool, today: date, state: dict,
              dry_run: bool = False) -> dict:
     """Redo one batch. Returns a summary dict. Safe to call more than once a week (second call does nothing)."""
@@ -114,7 +120,9 @@ def run_week(broker, r: RotationSettings, kill_switch_on: bool, today: date, sta
 
     k = str(state.get("next_batch", 0) % r.batches)
     held = state["batches"].get(k, {}).get("holdings", {})
-    journal, proceeds, note = [], 0.0, ""
+    # money from an earlier attempt whose sells did not all fill, still owed to this batch
+    journal, proceeds, note = [], state["batches"].get(k, {}).get("pending_cash", 0.0), ""
+    left = {}
     positions = broker.positions()
 
     # 1) sell what this batch holds (never more than the account actually has)
@@ -126,12 +134,14 @@ def run_week(broker, r: RotationSettings, kill_switch_on: bool, today: date, sta
         fill = {"status": "dry_run", "qty": qty, "price": ref} if dry_run else broker.sell(sym, qty)
         proceeds += fill["qty"] * (fill["price"] or ref)
         positions[sym] = positions.get(sym, 0.0) - fill["qty"]
+        if fill["status"] not in ("filled", "dry_run"):
+            left[sym] = qty - fill["qty"]
         journal.append(dict(date=str(today), batch=k, side="sell", symbol=sym, qty=round(fill["qty"], 6),
                             ref_price=ref, fill_price=fill["price"], slippage_bps=_slip("sell", ref, fill["price"]),
                             status=fill["status"]))
     unsold = [j for j in journal if j["status"] not in ("filled", "dry_run")]
     if unsold:
-        note = "some sells did not fill; buying skipped this week"
+        note = "some sells did not fill; buying skipped, run again to finish this batch"
         picks_bought = {}
     else:
         # 2) buy the new picks: a new batch gets 1/batches of the budget; an old one reuses its proceeds
@@ -159,9 +169,13 @@ def run_week(broker, r: RotationSettings, kill_switch_on: bool, today: date, sta
     if dry_run:
         return {"done": True, "dry_run": True, "batch": k, "picks": picks, "journal": journal, "score": row}
 
-    state["batches"][k] = {"holdings": picks_bought, "bought": str(today)}
-    state["next_batch"] = (int(k) + 1) % r.batches
-    state["last_run_week"] = week
+    if unsold:
+        # Remember what is still held and the cash raised, and stay on this batch so a re-run finishes it.
+        state["batches"][k] = {**state["batches"][k], "holdings": left, "pending_cash": proceeds}
+    else:
+        state["batches"][k] = {"holdings": picks_bought, "bought": str(today)}
+        state["next_batch"] = (int(k) + 1) % r.batches
+        state["last_run_week"] = week
     _append(JOURNAL, JOURNAL_COLS, journal)
     _append(SCORECARD, SCORE_COLS, [row])
     return {"done": True, "batch": k, "picks": picks, "journal": journal, "score": row}
@@ -242,7 +256,7 @@ class AlpacaBroker:
             return {"status": "error", "qty": 0.0, "price": None}
 
     def sell(self, sym: str, qty: float) -> dict:
-        return self._order(sym, "sell", qty=round(qty, 6))
+        return self._order(sym, "sell", qty=floor_qty(qty))
 
     def buy(self, sym: str, dollars: float, ref: float) -> dict:
         a = self.tc.get_asset(sym)
