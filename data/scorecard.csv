@@ -4,3 +4,4 @@ date,equity,spy_close,bot_pct,spy_pct,batch_done,picks,note
 2026-12-15,98942.58,697.43,-1.06,-4.84,2,CHTR CSCO DIS IBM META,
 2026-12-22,101151.95,731.48,1.15,-0.2,3,CSCO CHTR IBM MRNA META,
 2026-12-29,103879.72,738.58,3.88,0.77,0,CSCO AVGO CHTR MU META,some sells did not fill; buying skipped this week
+2026-12-30,104327.38,736.27,4.33,0.46,0,CSCO AVGO CHTR MU META,

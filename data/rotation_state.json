@@ -1,11 +1,14 @@
 {
   "batches": {
     "0": {
-      "bought": "2026-12-01",
+      "bought": "2026-12-30",
       "holdings": {
-        "CMCSA": 195.770947533
-      },
-      "pending_cash": 20647.01
+        "AVGO": 13.025361139,
+        "CHTR": 28.572244494,
+        "CSCO": 37.486274227,
+        "META": 7.292442251,
+        "MU": 7.318676681
+      }
     },
     "1": {
       "bought": "2026-12-08",
@@ -39,8 +42,8 @@
     }
   },
   "changes": [],
-  "last_run_week": "2026-W52",
-  "next_batch": 0,
+  "last_run_week": "2026-W53",
+  "next_batch": 1,
   "start": {
     "budget": 100000.0,
     "date": "2026-12-01",
